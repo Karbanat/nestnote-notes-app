@@ -1,0 +1,29 @@
+.tag-chip {
+  background: #edf1e9;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #526357;
+  display: inline-flex;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+
+.tag-chip--interactive {
+  cursor: pointer;
+}
+
+.tag-chip--interactive:hover,
+.tag-chip--selected {
+  background: #dce8da;
+  border-color: #c6d6c3;
+  color: #263d32;
+}
+
+.tag-chip--interactive:focus-visible {
+  outline: 3px solid #b9c9b8;
+  outline-offset: 2px;
+}
