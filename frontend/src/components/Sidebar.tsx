@@ -5,6 +5,7 @@ import type { Notebook } from '../types'
 
 interface SidebarProps {
   notebooks: Notebook[]
+  noteCount: number
   search: string
   onSearch: (value: string) => void
 }
@@ -44,9 +45,10 @@ function NotebookBranch({ notebook, allNotebooks, depth }: NotebookBranchProps) 
   )
 }
 
-export function Sidebar({ notebooks, search, onSearch }: SidebarProps) {
+export function Sidebar({ notebooks, noteCount, search, onSearch }: SidebarProps) {
   const [isOpen, setIsOpen] = useState(true)
   const roots = notebooks.filter((notebook) => notebook.parentId === null)
+  const isHome = window.location.pathname === '/'
 
   return (
     <aside className="sidebar">
@@ -67,9 +69,9 @@ export function Sidebar({ notebooks, search, onSearch }: SidebarProps) {
         <kbd>⌘ K</kbd>
       </label>
       <nav aria-label="Основная навигация" className="side-nav">
-        <a className="side-link side-link--active" href="/">
+        <a aria-current={isHome ? 'page' : undefined} className={`side-link${isHome ? ' side-link--active' : ''}`} href="/">
           <span className="nav-symbol">▦</span> Все заметки
-          <span className="nav-count">04</span>
+          <span className="nav-count">{noteCount.toString().padStart(2, '0')}</span>
         </a>
       </nav>
       <div className="section-heading">

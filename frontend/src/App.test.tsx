@@ -42,4 +42,32 @@ describe('NestNote MVP', () => {
     expect(screen.getByText('Проверить MVP сценарий.')).toBeTruthy()
     expect(window.localStorage.getItem('nestnote.notes.v1')).toContain('Черновик идеи')
   })
+
+  test('completes the create, open and tag-filter flow from a nested notebook', () => {
+    window.history.pushState({}, '', '/notebooks/projects')
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Новая заметка' }))
+
+    expect(window.location.pathname).toBe('/notes/new')
+    expect(window.location.search).toBe('?notebook=projects')
+    expect((screen.getByLabelText('Блокнот') as HTMLSelectElement).value).toBe('projects')
+
+    fireEvent.change(screen.getByLabelText('Заголовок'), { target: { value: 'План прототипа' } })
+    fireEvent.change(screen.getByLabelText('Текст заметки'), { target: { value: 'Собрать первый сценарий.' } })
+    fireEvent.change(screen.getByLabelText('Метки'), { target: { value: 'учёба, продукт' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить заметку' }))
+
+    expect(window.location.pathname).toBe('/notebooks/projects')
+    expect(screen.getByRole('heading', { name: 'План прототипа' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('link', { name: /План прототипа/ }))
+    expect(window.location.pathname).toMatch(/^\/notes\/note-/)
+    expect(screen.getByRole('heading', { name: 'План прототипа' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('link', { name: 'учёба' }))
+    expect(window.location.pathname).toBe('/tags/%D1%83%D1%87%D1%91%D0%B1%D0%B0')
+    expect(screen.getByRole('heading', { name: /учёба/ })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'План прототипа' })).toBeTruthy()
+  })
 })

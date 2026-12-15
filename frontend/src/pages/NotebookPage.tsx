@@ -6,9 +6,10 @@ import type { Note, Notebook } from '../types'
 interface NotebookPageProps {
   notebook?: Notebook
   notes: Note[]
+  onNavigate: (path: string) => void
 }
 
-export function NotebookPage({ notebook, notes }: NotebookPageProps) {
+export function NotebookPage({ notebook, notes, onNavigate }: NotebookPageProps) {
   if (!notebook) {
     return <section className="empty-state"><h1>Блокнот не найден</h1><a href="/">Вернуться к заметкам</a></section>
   }
@@ -21,7 +22,7 @@ export function NotebookPage({ notebook, notes }: NotebookPageProps) {
           <h1><span className="heading-icon">{notebook.icon}</span>{notebook.title}</h1>
           <p>Ваши заметки и вложенные разделы в одном месте.</p>
         </div>
-        <Button onClick={() => { window.location.href = '/notes/new' }}>
+        <Button onClick={() => onNavigate(`/notes/new?notebook=${encodeURIComponent(notebook.id)}`)}>
           <span aria-hidden="true">＋</span> Новая заметка
         </Button>
       </header>

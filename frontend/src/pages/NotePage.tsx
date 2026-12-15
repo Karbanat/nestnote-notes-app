@@ -6,13 +6,14 @@ import type { Note, Notebook } from '../types'
 
 interface NotePageProps {
   note?: Note
+  initialNotebookId?: string
   notebooks: Notebook[]
   isNew: boolean
   onSave: (note: Note) => void
   onNavigate: (path: string) => void
 }
 
-export function NotePage({ note, notebooks, isNew, onSave, onNavigate }: NotePageProps) {
+export function NotePage({ note, initialNotebookId, notebooks, isNew, onSave, onNavigate }: NotePageProps) {
   const [isEditing, setIsEditing] = useState(isNew)
 
   if (!note && !isNew) {
@@ -30,6 +31,7 @@ export function NotePage({ note, notebooks, isNew, onSave, onNavigate }: NotePag
           </div>
         </header>
         <NoteEditor
+          initialNotebookId={initialNotebookId}
           note={note}
           notebooks={notebooks}
           onCancel={() => (isNew ? onNavigate('/') : setIsEditing(false))}

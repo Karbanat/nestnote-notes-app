@@ -5,15 +5,16 @@ import type { Note, Notebook } from '../types'
 
 interface NoteEditorProps {
   note?: Note
+  initialNotebookId?: string
   notebooks: Notebook[]
   onSave: (note: Note) => void
   onCancel: () => void
 }
 
-export function NoteEditor({ note, notebooks, onSave, onCancel }: NoteEditorProps) {
+export function NoteEditor({ note, initialNotebookId, notebooks, onSave, onCancel }: NoteEditorProps) {
   const [title, setTitle] = useState(note?.title ?? '')
   const [body, setBody] = useState(note?.body ?? '')
-  const [notebookId, setNotebookId] = useState(note?.notebookId ?? notebooks[0]?.id ?? '')
+  const [notebookId, setNotebookId] = useState(note?.notebookId ?? initialNotebookId ?? notebooks[0]?.id ?? '')
   const [tagsText, setTagsText] = useState(note?.tags.join(', ') ?? '')
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {

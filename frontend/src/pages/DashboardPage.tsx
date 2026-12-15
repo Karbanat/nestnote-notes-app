@@ -6,9 +6,10 @@ import type { Note } from '../types'
 interface DashboardPageProps {
   notes: Note[]
   search: string
+  onNavigate: (path: string) => void
 }
 
-export function DashboardPage({ notes, search }: DashboardPageProps) {
+export function DashboardPage({ notes, onNavigate, search }: DashboardPageProps) {
   const isSearching = search.trim().length > 0
   const todayLabel = new Intl.DateTimeFormat('ru-RU', {
     weekday: 'long',
@@ -24,7 +25,7 @@ export function DashboardPage({ notes, search }: DashboardPageProps) {
           <h1>{isSearching ? 'Результаты поиска' : 'Хороший день для идей'}</h1>
           <p>{isSearching ? `По запросу «${search}»` : 'Мысли на своих местах. Можно начинать.'}</p>
         </div>
-        <Button onClick={() => { window.location.href = '/notes/new' }}>
+        <Button onClick={() => onNavigate('/notes/new')}>
           <span aria-hidden="true">＋</span> Новая заметка
         </Button>
       </header>

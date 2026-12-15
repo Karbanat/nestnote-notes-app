@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import type { MouseEvent } from 'react'
 
 import { Sidebar } from './components/Sidebar'
 import { notebooks } from './data/seed'
@@ -43,7 +44,34 @@ export function App() {
 
   function navigate(path: string) {
     window.history.pushState({}, '', path)
-    setPathname(path)
+    setPathname(window.location.pathname)
+  }
+
+  function handleInternalNavigation(event: MouseEvent<HTMLDivElement>) {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return
+    }
+
+    const target = event.target
+
+    if (!(target instanceof Element)) {
+      return
+    }
+
+    const link = target.closest('a')
+
+    if (!link || link.target || link.hasAttribute('download')) {
+      return
+    }
+
+    const destination = new URL(link.href)
+
+    if (destination.origin !== window.location.origin) {
+      return
+    }
+
+    event.preventDefault()
+    navigate(`${destination.pathname}${destination.search}${destination.hash}`)
   }
 
   const searchFilteredNotes = useMemo(() => {
@@ -63,6 +91,10 @@ export function App() {
   const notebookMatch = pathname.match(/^\/notebooks\/([^/]+)$/)
   const tagMatch = pathname.match(/^\/tags\/([^/]+)$/)
   const note = noteMatch ? notes.find((item) => item.id === decodeURIComponent(noteMatch[1])) : undefined
+  const requestedNotebookId = new URLSearchParams(window.location.search).get('notebook')
+  const initialNotebookId = notebooks.some((item) => item.id === requestedNotebookId)
+    ? requestedNotebookId ?? undefined
+    : undefined
 
   function saveNote(savedNote: Note) {
     setNotes((current) => {
@@ -72,20 +104,30 @@ export function App() {
         ? current.map((item) => (item.id === savedNote.id ? savedNote : item))
         : [savedNote, ...current]
     })
-    navigate(`/notes/${savedNote.id}`)
+    navigate(`/notebooks/${encodeURIComponent(savedNote.notebookId)}`)
   }
 
   let content
 
   if (newNote || noteMatch) {
-    content = <NotePage key={pathname} isNew={newNote} note={note} notebooks={notebooks} onNavigate={navigate} onSave={saveNote} />
+    content = (
+      <NotePage
+        initialNotebookId={initialNotebookId}
+        isNew={newNote}
+        key={`${pathname}${window.location.search}`}
+        note={note}
+        notebooks={notebooks}
+        onNavigate={navigate}
+        onSave={saveNote}
+      />
+    )
   } else if (notebookMatch) {
     const notebook = notebooks.find((item) => item.id === decodeURIComponent(notebookMatch[1]))
     const notebookIds = notebook ? collectNotebookIds(notebook.id) : new Set<string>()
 
     const notebookNotes = searchFilteredNotes.filter((item) => notebookIds.has(item.notebookId))
 
-    content = <NotebookPage notebook={notebook} notes={notebookNotes} />
+    content = <NotebookPage notebook={notebook} notes={notebookNotes} onNavigate={navigate} />
   } else if (tagMatch) {
     const tag = decodeURIComponent(tagMatch[1])
 
@@ -93,14 +135,14 @@ export function App() {
 
     content = <TagPage notes={tagNotes} tag={tag} />
   } else if (pathname === '/') {
-    content = <DashboardPage notes={searchFilteredNotes} search={search} />
+    content = <DashboardPage notes={searchFilteredNotes} onNavigate={navigate} search={search} />
   } else {
     content = <NotFoundPage />
   }
 
   return (
-    <div className="app-shell">
-      <Sidebar notebooks={notebooks} onSearch={setSearch} search={search} />
+    <div className="app-shell" onClick={handleInternalNavigation}>
+      <Sidebar noteCount={notes.length} notebooks={notebooks} onSearch={setSearch} search={search} />
       <main className="main-content">
         <div className="mobile-brand"><span className="brand-mark">n.</span> nestnote</div>
         {content}
